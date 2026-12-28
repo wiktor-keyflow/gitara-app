@@ -3,14 +3,15 @@
 PWA na tablet dla dziewięciolatki, która zaczyna od zera. Pełna specyfikacja: `PROMPT.md` (przed każdym etapem przeczytaj jego opis i opisy ekranów, których dotyczy). Fakty o gitarze: `docs/wiedza-gitara.md`. Chwyty: tylko `dane/akordy.json`.
 
 ## Stan prac
-- Etapy 0 i 1 zrobione. Następny: Etap 2 (podręcznik na tablecie), model Sonnet. Czekaj na "dalej".
-- **Obrazy dłoni odrzucone przez rodzica: w aplikacji są tylko diagramy.** Nie wracaj do modelu 3D i nie rysuj dłoni. Stary generator jest w historii gita (commit 9d563e6).
-- Kod: `src/akordy.ts` (dane i kroki "palec po palcu"), `src/diagram.ts` (rysunek SVG, opcja `ile` pokazuje pierwsze palce), `scripts/galeria.ts`. `npm run galeria` tworzy `galeria.html` ze wszystkimi chwytami.
-- Dźwięki, palce i diagramy wszystkich 21 chwytów sprawdza test. Ze źródłami zewnętrznymi porównano dotąd małe C, e, C i G (`docs/porownanie-chwytow.md`); pozostałe porównaj, zanim zobaczy je dziecko.
-- Próba łokcia wypadła dobrze, rozmiar gitary pasuje.
-- Repozytorium jest tylko lokalne. Przed utworzeniem go na GitHubie podaj konto i nazwę i poczekaj na zgodę.
-- Poziomo rysowany gryf (tabulatura, melodie): główka po lewej, struna 6 u dołu, struna 1 u góry. Obrót o 90 stopni w prawo daje diagram.
-- playwright-core i zainstalowany Chrome służą do oglądania ekranów przy 1280 i 960 px.
+- Etapy 0-2 zrobione. Następny: Etap 3 (pierwsze granie), model Opus. Czekaj na "dalej".
+- **Publikacja czeka na zgodę rodzica** (konto i nazwa repozytorium). Repozytorium jest tylko lokalne.
+- **Obrazy dłoni odrzucone przez rodzica: w aplikacji są tylko diagramy.** Nie wracaj do modelu 3D i nie rysuj dłoni (stary generator: commit 9d563e6).
+- Kod: `src/main.ts` (przejścia), `ekran-*.ts`, `rozdzialy.ts` (treść stron), `slownik.ts` (zapis w tekście: {wyświetlane|hasło}), `obrazki.ts`, `diagram.ts`, `dzwiek.ts` (Karplus-Strong), `stroik.ts`, `mikrofon.ts`, `dane.ts` (klucz `gitara-dane`), `porady.ts`.
+- Rozdział z pustą listą stron pokazuje się jako "wkrótce". Ekran Piosenki jest wyłączony. Silnik odtwarzania (`piano-app/src/silnik.ts`), walidator i zatwierdzanie piosenek dojdą w Etapie 3, razem ze stroną o czytaniu diagramu.
+- `npm run dev` (podgląd), `npm run check` (typy, testy, build), `npm run galeria`, `npm run ikony`. Ekrany oglądaj przez playwright-core i zainstalowany Chrome.
+- Wszystkie 21 chwytów porównane z niezależnymi źródłami (`docs/porownanie-chwytow.md`).
+- Niesprawdzone na tablecie: mikrofon z prawdziwą gitarą, głośność, wygaszanie ekranu, instalacja.
+- Poziomo rysowany gryf w tabulaturze i melodiach: główka po lewej, struna 6 u dołu. Gitara w ilustracjach (widok od przodu): główka po prawej, struna 6 u góry.
 - Po każdym etapie zaktualizuj tę sekcję.
 
 ## Jak pracujemy
@@ -31,7 +32,7 @@ PWA na tablet dla dziewięciolatki, która zaczyna od zera. Pełna specyfikacja:
 
 ## Technologia
 - TypeScript + Vite, bez frameworka, testy w Vitest, jak najmniej bibliotek. PWA offline, GitHub Pages przez GitHub Actions.
-- `npm run check`: teraz typy i testy (w tym chwyty i diagramy). Od Etapu 2 dołóż build, od Etapu 3 walidację piosenek.
+- `npm run check`: typy, testy (chwyty, diagramy, stroik, treść), build. Od Etapu 3 dołóż walidację piosenek.
 - Ten sam adres github.io co piano-app, więc wspólna pamięć przeglądarki: klucz danych, nazwa pamięci podręcznej i id w manifeście mają przedrostek `gitara-`. Kasuj tylko własne stare wersje. Test pilnuje, że nigdzie nie został klucz `piano-`.
 - Bez kont, reklam, śledzenia, zewnętrznych czcionek i skryptów. Postęp tylko na tablecie.
 - Dźwięk: synteza Karplus-Strong. Czas licz z zegara AudioContext, nie z setInterval.

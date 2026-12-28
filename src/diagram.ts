@@ -15,9 +15,11 @@ const R = 19;
 export interface OpcjeDiagramu {
   /** Ile palców już pokazać (tryb "palec po palcu"); bez tego wszystkie. Ostatni jest wyróżniony. */
   ile?: number;
+  /** Struna (6-1), która właśnie brzmi. */
+  gra?: number;
 }
 
-export function diagram(a: Akord, { ile }: OpcjeDiagramu = {}): string {
+export function diagram(a: Akord, { ile, gra }: OpcjeDiagramu = {}): string {
   const x = (struna: number) => LEWA + (6 - struna) * ODSTEP;
   const y = (prog: number) => GORA + prog * PROG;
   const wszystkie = kroki(a);
@@ -39,6 +41,7 @@ export function diagram(a: Akord, { ile }: OpcjeDiagramu = {}): string {
     if (p === null) s.push(`<path d="M${x(st) - 9} 25l18 18m0-18l-18 18" stroke="#222" stroke-width="4" stroke-linecap="round"/>`);
     else if (p === 0) s.push(`<circle cx="${x(st)}" cy="34" r="10" fill="none" stroke="#222" stroke-width="3.5"/>`);
   }
+  if (gra) s.push(`<rect class="gra" x="${x(gra) - 9}" y="${GORA}" width="18" height="${PROGOW * PROG}" rx="9" fill="#ffd43b" opacity="0.7"/>`);
   palce.forEach((k, i) => {
     const kolor = KOLORY_PALCOW[k.palec - 1]!;
     // Kropka leży bliżej dolnej kreski, bo palec naciska tuż przed progiem.
