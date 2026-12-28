@@ -10,7 +10,7 @@ PWA na tablet dla dziewięciolatki, która zaczyna od zera. Pełna specyfikacja:
 - Rozdział z pustą listą stron pokazuje się jako "wkrótce". Ekran Piosenki jest wyłączony. Silnik odtwarzania (`piano-app/src/silnik.ts`), walidator i zatwierdzanie piosenek dojdą w Etapie 3, razem ze stroną o czytaniu diagramu.
 - `npm run dev` (podgląd), `npm run check` (typy, testy, build), `npm run galeria`, `npm run ikony`. Ekrany oglądaj przez playwright-core i zainstalowany Chrome.
 - Wszystkie 21 chwytów porównane z niezależnymi źródłami (`docs/porownanie-chwytow.md`).
-- Niesprawdzone na tablecie: mikrofon z prawdziwą gitarą, głośność, wygaszanie ekranu, instalacja.
+- Sprawdzone przez rodzica na tablecie (Etap 2): uruchamianie, stroik z prawdziwą gitarą, dźwięk, zrozumiałość dotychczas przeczytanych stron. Niepotwierdzone: tryb samolotowy i wygaszanie ekranu.
 - Poziomo rysowany gryf w tabulaturze i melodiach: główka po lewej, struna 6 u dołu. Gitara w ilustracjach (widok od przodu): główka po prawej, struna 6 u góry.
 - Po każdym etapie zaktualizuj tę sekcję.
 
