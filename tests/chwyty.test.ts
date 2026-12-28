@@ -1,19 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { cele, dopasuj, przeswity, styk, UGIECIE, ZAKRESY } from "../generator/chwyt.ts";
-import { wczytajDlon } from "../generator/dlon.ts";
-import { nazwaPliku } from "../generator/obrazy.ts";
-import { AKORDY, POPRAWKI, WZORY } from "../generator/uloz.ts";
-import { xProgu, yStruny } from "../generator/wymiary.ts";
+import { AKORDY, kroki } from "../src/akordy.ts";
+import { diagram } from "../src/diagram.ts";
 
 const NAZWY = ["C", "Cis", "D", "Dis", "E", "F", "Fis", "G", "Gis", "A", "B", "H"];
 const STROJ = [40, 45, 50, 55, 59, 64];
+const chwyt = (id: string) => AKORDY.find((a) => a.id === id)!;
 
-describe("dane/akordy.json", () => {
-  it.each(AKORDY)("$id: dźwięki, palce i skład akordu", (a) => {
-    const dzwieki = (a as unknown as { dzwieki: (string | null)[] }).dzwieki;
+describe.each(AKORDY)("chwyt $id", (a) => {
+  it("dźwięki, palce i skład akordu", () => {
     a.progi.forEach((p, i) => {
       expect(a.midi[i]).toBe(p === null ? null : STROJ[i]! + p);
-      expect(dzwieki[i]).toBe(p === null ? null : NAZWY[a.midi[i]! % 12]);
+      expect(a.dzwieki[i]).toBe(p === null ? null : NAZWY[a.midi[i]! % 12]);
       expect(a.palce[i] === null).toBe(p === null);
       expect(a.palce[i] === 0).toBe(p === 0);
     });
@@ -24,50 +21,38 @@ describe("dane/akordy.json", () => {
     for (const n of a.midi) if (n !== null) expect(sklad).toContain(n % 12);
   });
 
-  it("nazwy plików obrazów nie zlewają się w Windows", () => {
-    expect(new Set(AKORDY.map((a) => nazwaPliku(a.id).toLowerCase())).size).toBe(AKORDY.length);
+  it("diagram pokazuje dokładnie to, co jest w danych", () => {
+    const svg = diagram(a);
+    const ile = (w: RegExp) => svg.match(w)?.length ?? 0;
+    expect(ile(/<circle/g)).toBe(a.progi.filter((p) => p === 0).length);
+    expect(ile(/stroke-linecap/g)).toBe(a.progi.filter((p) => p === null).length);
+    // Położenie każdej kropki odczytane z rysunku musi dać z powrotem strunę, próg i palec.
+    const kropki = [...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="38" rx="19"[^>]*\/><text[^>]*>(\d)</g)];
+    const progi = a.progi.map((p) => (p ? 0 : p));
+    const palce = a.palce.map((p) => (p ? 0 : p));
+    for (const [, x, y, w, palec] of kropki) {
+      const prog = Math.ceil((Number(y) + 19 - 66) / 76);
+      for (let sx = Number(x) + 19; sx <= Number(x) + Number(w) - 19; sx += 44) {
+        const i = (sx - 62) / 44;
+        progi[i] = prog;
+        palce[i] = Number(palec);
+      }
+    }
+    expect(progi).toEqual(a.progi);
+    expect(palce).toEqual(a.palce);
   });
-});
 
-it("progi są w prawdziwych odległościach", () => {
-  expect(xProgu(12)).toBeCloseTo(315);
-  expect(xProgu(1)).toBeCloseTo(35.36, 1);
-});
-
-describe.each(WZORY)("dłoń przy chwycie %s", (id) => {
-  const a = AKORDY.find((x) => x.id === id)!;
-  const d = wczytajDlon("left");
-  const w = dopasuj(d, a, POPRAWKI[id]);
-  const p = przeswity(d, w.u, a);
-
-  it("opuszka najwyżej 2 mm od celu, na właściwej strunie i w progu", () => {
-    expect(w.cele).toEqual(cele(a, POPRAWKI[id]));
-    for (const c of w.cele) {
-      const s = styk(d, w.u, c.palec);
-      expect(s.distanceTo(c.punkt)).toBeLessThan(2);
-      const najblizsza = [0, 1, 2, 3, 4, 5].reduce((m, i) => (Math.abs(yStruny(i, s.x) - s.y) < Math.abs(yStruny(m, s.x) - s.y) ? i : m));
-      expect(a.palce[najblizsza]).toBe(c.palec);
-      expect(s.x).toBeGreaterThan(xProgu(c.prog - 1));
-      expect(s.x).toBeLessThan(xProgu(c.prog));
+  it("każdy palec naciska jeden próg na sąsiednich strunach", () => {
+    for (const k of kroki(a)) {
+      for (const s of k.struny) expect(a.progi[6 - s]).toBe(k.prog);
+      expect(k.struny[0]! - k.struny.at(-1)!).toBe(k.struny.length - 1);
+      expect(k.prog).toBeLessThanOrEqual(4);
     }
   });
-  it("palce nie dotykają strun, które mają brzmieć puste", () => {
-    for (const s of p.struny) expect(s.mm, `palec ${s.palec}, struna ${s.struna}`).toBeGreaterThan(0.3);
-  });
-  it("palce nie przechodzą przez siebie ani przez gryf", () => {
-    for (const x of p.palce) expect(x.mm, `palce ${x.palce}`).toBeGreaterThan(-0.3);
-    for (const x of p.gryf) expect(x.mm, `palec ${x.palec}`).toBeGreaterThan(-UGIECIE - 0.3);
-  });
-  it("stawy w naturalnym zakresie", () => {
-    w.v.slice(6).forEach((x, i) => {
-      const st = (x * 180) / Math.PI;
-      expect(st, `staw ${i}`).toBeGreaterThanOrEqual(ZAKRESY[i]![0]);
-      expect(st, `staw ${i}`).toBeLessThanOrEqual(ZAKRESY[i]![1]);
-    });
-  });
-  it("kciuk z tyłu gryfu, naprzeciw okolic palca 2", () => {
-    const k = w.u.p[4]![3]!;
-    expect(k.z).toBeLessThan(-20);
-    expect(Math.abs(k.x - (w.cele.find((c) => c.palec === 2)?.punkt.x ?? w.u.p[1]![3]!.x))).toBeLessThan(15);
-  });
+});
+
+it("palec po palcu: opisy i kolejne kropki", () => {
+  expect(kroki(chwyt("C")).map((k) => k.opis)).toEqual(["Palec 3: struna 5, próg 3", "Palec 2: struna 4, próg 2", "Palec 1: struna 2, próg 1"]);
+  expect(kroki(chwyt("F-latwe")).at(-1)!.opis).toBe("Palec 1: struny 2 i 1, próg 1");
+  expect(diagram(chwyt("C"), { ile: 1 }).match(/rx="19"/g)).toHaveLength(1);
 });

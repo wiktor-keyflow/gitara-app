@@ -1,6 +1,6 @@
 # PROMPT DLA CLAUDE CODE - podręcznik gry na gitarze
 
-Budujesz aplikację na tablet dla dziewięcioletniej dziewczynki, która dostała pierwszą gitarę i zaczyna od zera. Ma to być **ilustrowany podręcznik**, który prowadzi ją rozdział po rozdziale. Najważniejsze są obrazki chwytów, dłoni i palców.
+Budujesz aplikację na tablet dla dziewięcioletniej dziewczynki, która dostała pierwszą gitarę i zaczyna od zera. Ma to być **ilustrowany podręcznik**, który prowadzi ją rozdział po rozdziale. Najważniejsze są czytelne diagramy chwytów.
 
 Rozmawiasz z jej tatą, Wiktorem. Nie jest programistą i nie zna się na muzyce.
 
@@ -41,39 +41,22 @@ Przenieś i dostosuj sprawdzone części: service worker (`sw-szablon.js`, wtycz
 - Bez punktów karnych, rankingów i odliczania, które straszy. Postęp to zapełniający się spis treści i lista poznanych chwytów.
 - Przyciski min. 56 px. Podczas grania ręce są zajęte, więc na ekranach ćwiczeń przyciski są duże i jest ich mało.
 
-## NAJWAŻNIEJSZE: rysunki chwytów i dłoni
+## NAJWAŻNIEJSZE: diagramy chwytów
+
+**Decyzja po Etapie 1 (28.12.2026): w aplikacji nie ma obrazów dłoni.** Obrazy z modelu 3D wyglądały nienaturalnie i wprowadzały w błąd. Nie wracaj do nich i nie rysuj dłoni w SVG. Chwyty pokazują tylko diagramy.
 
 Palce mają stały kolor i numer w całej aplikacji: 1 niebieski, 2 zielony, 3 pomarańczowy, 4 fioletowy. Numer jest zawsze widoczny, nigdy sam kolor.
 
 ### Karta chwytu
 Każdy chwyt ma ten sam układ:
-1. **Dłoń na gryfie**, duży obraz z przełącznikiem widoku:
-   - "Moimi oczami" (domyślny): tak jak widzi to grająca. Główka po lewej, struna 6 u dołu ekranu (najbliżej grającej), struna 1 u góry, tak jak w tabulaturze.
-   - "Od przodu": tak jak widzi ktoś naprzeciwko. Główka po prawej, struna 6 u góry.
-   - "Z boku": widać łuk palców i to, że czubek palca nie dotyka sąsiedniej struny.
-   - "Z tyłu": kciuk za gryfem.
-2. **Diagram** jak w śpiewnikach: progi poziomo, struna 6 po lewej, x i kółka nad strunami, numery palców w kropkach.
-3. **Palec po palcu**: kolejne obrazy, na każdym dochodzi jeden palec, z podpisem typu "Palec 2: struna 4, próg 2".
-4. **Posłuchaj**: cały akord oraz struna po strunie, z podświetleniem struny.
-5. **Zobacz, czy dobrze**: co najwyżej 3 typowe błędy tego chwytu, każdy jako para obrazków "tak" i "nie".
+1. **Duży diagram** jak w śpiewnikach: progi poziomo, siodełko u góry, struna 6 po lewej, x i kółka nad strunami, numery palców w kropkach. Rysuje go `src/diagram.ts` z `dane/akordy.json`.
+2. **Palec po palcu**: kolejne diagramy, na każdym dochodzi jeden palec, z podpisem typu "Palec 2: struna 4, próg 2".
+3. **Posłuchaj**: cały akord oraz struna po strunie, z podświetleniem struny na diagramie.
+4. **Zobacz, czy dobrze**: co najwyżej 3 krótkie wskazówki do tego chwytu, słowami, np. "Struna 1 ma brzmieć pusta. Jeśli jest głucha, dotyka jej palec 1".
 
-Osobna strona podręcznika uczy, jak z widoku dłoni zrobić diagram: gryf płynnie obraca się do pionu, a palce zamieniają się w kropki.
+Osobna strona podręcznika uczy czytać diagram: gryf gitary obraca się do pionu, główka jest u góry, a w miejscach palców pojawiają się kropki.
 
-### Jak powstają obrazy dłoni
-Nie rysuj dłoni ręcznie w SVG ani "z głowy". Dłonie rysowane w ten sposób wychodzą zniekształcone. Zrób to tak:
-- Model 3D dłoni ze szkieletem palców: pakiet npm `@webxr-input-profiles/assets`, pliki `generic-hand/left.glb` i `right.glb`, licencja MIT.
-- Gryf jako własny model o prawdziwych wymiarach. Odległość progu n od siodełka: `menzura * (1 - 2^(-n/12))`. Menzura i szerokość gryfu jako parametry (gitara córki: menzura 630 mm, siodełko 48 mm). Dłoń przeskaluj do zmierzonej dłoni dziecka. Jeśli taka dłoń nie sięga do chwytu w naturalnym ułożeniu, nie naciągaj palców na siłę: powiedz mi, który to chwyt, i zaproponuj łatwiejszy.
-- Skrypt ustawia palce na podstawie `dane/akordy.json` (kinematyka odwrotna z ograniczeniem zgięcia stawów): opuszka w miejscu 75-85% drogi do progu, palec zaokrąglony, kciuk za gryfem naprzeciw palca 2, nadgarstek naturalny. Każdy chwyt może mieć ręczne poprawki w osobnym pliku.
-- Obrazy (WebP, przezroczyste tło, ten sam styl i światło) powstają na komputerze w trakcie budowania zasobów i trafiają do repozytorium. W aplikacji nie ma silnika 3D, dzięki czemu jest lekka i szybka.
-- Palce niegrające są lekko uniesione. Opuszki grających mają kolor i numer.
-
-**Testy automatyczne dla każdego chwytu:** opuszka najwyżej 2 mm od celu; właściwy palec na właściwej strunie; żaden palec nie dotyka struny, która ma brzmieć pusta; żaden palec nie przechodzi przez inny ani przez gryf; stawy w naturalnym zakresie.
-
-Po wygenerowaniu **obejrzyj każdy obraz sam** i popraw to, co wygląda nienaturalnie. Test liczbowy nie wystarczy.
-
-**Plan awaryjny:** jeśli po dwóch rundach poprawek dłonie nadal wyglądają źle, powiedz mi to wprost. Wtedy przygotuj listę ujęć do sfotografowania na jednej lekcji u nauczyciela gitary, a Ty nanosisz na zdjęcia kolory i numery.
-
-Tak samo zrób prawą rękę: kciuk przed uderzeniem i po uderzeniu w dół, ruch w górę palcem wskazującym, palce p-i-m-a na strunach, trzymanie kostki, tłumienie dłonią. Postawę (siedzenie z gitarą) pokaż prostą, płaską ilustracją SVG: z przodu i z boku.
+Ułożenie dłoni (łuk palca, kciuk za gryfem, prawa ręka) wyjaśniaj krótkim tekstem i próbą na gitarze ("Dotknij kciukiem tyłu gryfu"), a tam, gdzie się da, prostym schematem bez dłoni: miejsce nacisku między progami, kierunek uderzenia przez struny. Postawę (siedzenie z gitarą) pokaż prostą, płaską ilustracją SVG: z przodu i z boku. Jeśli przy numerach palców potrzebny jest obrazek dłoni, znajdź gotowy z jasną licencją i pokaż mi go przed użyciem.
 
 ## Spis treści podręcznika
 Rozdział to 5-9 stron i jedno krótkie ćwiczenie na koniec. Rozdziały otwierają się po kolei, a rodzic może odblokować dowolny.
@@ -103,9 +86,9 @@ Rozdział to 5-9 stron i jedno krótkie ćwiczenie na koniec. Rozdziały otwiera
 1. **Spis treści** - ekran startowy z dużym "Czytaj dalej". Obok wejścia: Chwyty, Piosenki, Stroik.
 2. **Strona podręcznika** - obrazek i tekst, dalej i wstecz, na dole zadanie "Spróbuj teraz" z przyciskiem "Już umiem".
 3. **Chwyty** - wszystkie karty. Poznane w kolorze, następne w szarości, ale można je obejrzeć.
-4. **Zmiana chwytów** - dwa chwyty obok siebie. Obraz pokazuje, które palce zostają, a które się przesuwają (strzałki). Równy puls, zmiana co 4, potem co 2 uderzenia. Opcja "ile zmian w minutę", porównanie tylko z własnym poprzednim wynikiem.
-5. **Bicie** - strzałki przesuwają się w rytmie, dłoń porusza się nad strunami także wtedy, gdy nie uderza. Liczenie "raz i dwa i". Tempo od 40.
-6. **Piosenka** - tekst sylabami, nad nim akordy, pod nim strzałki bicia, u góry mały obraz bieżącego i **następnego** chwytu. Naliczanie przed startem. Pauza, cofnij o takt, zapętl fragment, tempo 50, 75 i 100%. Osobno włączane: melodia, gitara, metronom. Bicie można uprościć do "raz na takt". Melodie (bez akordów) pokazuje na gryfie z numerem palca i w prostej tabulaturze.
+4. **Zmiana chwytów** - dwa diagramy obok siebie. Pokazują, które palce zostają, a które się przesuwają (strzałki). Równy puls, zmiana co 4, potem co 2 uderzenia. Opcja "ile zmian w minutę", porównanie tylko z własnym poprzednim wynikiem.
+5. **Bicie** - strzałki przesuwają się w rytmie, znacznik ręki rusza się dalej także wtedy, gdy nie ma uderzenia. Liczenie "raz i dwa i". Tempo od 40.
+6. **Piosenka** - tekst sylabami, nad nim akordy, pod nim strzałki bicia, u góry mały diagram bieżącego i **następnego** chwytu. Naliczanie przed startem. Pauza, cofnij o takt, zapętl fragment, tempo 50, 75 i 100%. Osobno włączane: melodia, gitara, metronom. Bicie można uprościć do "raz na takt". Melodie (bez akordów) pokazuje na gryfie z numerem palca i w prostej tabulaturze.
 7. **Stroik** - wybór struny, wielka wskazówka, słowa "za nisko, kręć, żeby podnieść", "za wysoko, poluzuj", "dobrze". Pokazuje, który klucz kręcić. Jeśli dźwięk jest ponad 3 półtony od celu: "Zawołaj tatę", bo zbyt mocno naciągnięta struna może pęknąć. Obok dźwięk wzorcowy do strojenia na słuch.
 8. **Struna po strunie** (Etap 6) - aplikacja prosi o zagranie kolejnych strun chwytu i mówi, która zabrzmiała czysto.
 9. **Strefa rodzica** (przytrzymanie 3 s) - jak w piano-app: zatwierdzanie piosenek, odblokowanie rozdziałów, import i eksport, ustawienia, test mikrofonu i ekranu.
@@ -133,22 +116,19 @@ Mikrofon dobrze rozpoznaje **jedną strunę naraz**. Nie udawaj, że aplikacja o
 - Załóż lokalne repozytorium i upewnij się, że ebooki są ignorowane.
 - Pokaż krótki plan i wypisz, co przenosisz z piano-app.
 
-### Etap 1 - dłonie (najtrudniejsze, dlatego pierwsze)
-- Generator obrazów, testy i lokalna strona-galeria.
-- Tylko cztery wzory: `C-maly`, `e`, `C`, `G`, każdy w 4 widokach, oraz prawa ręka przy uderzeniu kciukiem w dół.
-- Każdy chwyt porównaj z co najmniej dwoma niezależnymi zdjęciami lub filmami z lekcji gitary: struny, progi, numery palców, kciuk, nadgarstek. Podaj mi linki i różnice. Te materiały służą tylko do porównania, nie kopiuj ich. To samo rób przy każdym nowym chwycie w dalszych etapach.
-- **Zatrzymaj się. Bez mojej akceptacji wyglądu dłoni nie buduj reszty.** Poproś, żebym ułożył palce na prawdziwej gitarze według obrazków i porównał.
+### Etap 1 - diagramy (zrobiony)
+- Próba z obrazami dłoni została odrzucona. Powstały diagramy wszystkich chwytów, testy i lokalna strona-galeria (`npm run galeria`).
 
 ### Etap 2 - podręcznik na tablecie
 - Spis treści, strona podręcznika, karta chwytu, rozdziały 1-3, stroik, strefa rodzica.
 - PWA, praca offline, publikacja. Przed utworzeniem repozytorium na GitHubie podaj konto i nazwę i poczekaj na zgodę.
 
 ### Etap 3 - pierwsze granie
-- Rozdziały 4-8, ekran Piosenka, ekran Bicie (bicia 1-3), obrazy małych akordów.
+- Rozdziały 4-8, ekran Piosenka, ekran Bicie (bicia 1-3), diagramy małych akordów.
 - 3 melodie i 4 piosenki na małe akordy C i G. **Od tego etapu córka może się uczyć.**
 
 ### Etap 4 - duże akordy
-- Rozdziały 9-13, obrazy wszystkich potrzebnych chwytów, Zmiana chwytów, bicia 4-5 i 3/4.
+- Rozdziały 9-13, karty wszystkich potrzebnych chwytów, Zmiana chwytów, bicia 4-5 i 3/4.
 - Co najmniej 6 piosenek na poziomie 3.
 
 ### Etap 5 - dalsza część podręcznika
@@ -157,12 +137,12 @@ Mikrofon dobrze rozpoznaje **jedną strunę naraz**. Nie udawaj, że aplikacja o
 ### Etap 6 - Struna po strunie (opcjonalnie)
 - Najpierw mała próba na tablecie z prawdziwą gitarą. Jeśli myli się częściej niż raz na dziesięć strun, powiedz mi i nie wprowadzaj.
 
-**Modele:** Opus do etapów 0, 1, 3, 4 i 6. Sonnet wystarczy do etapów 2 i 5, a przy obrazach nowych dłoni przełącz na Opus.
+**Modele:** Opus do etapów 0, 1, 3, 4 i 6. Sonnet wystarczy do etapów 2 i 5.
 
 ## Etap jest gotowy, gdy
 - `npm run check` przechodzi (typy, testy, walidacja piosenek i chwytów, build).
-- Każdy nowy ekran i obraz obejrzany przy 1280 i 960 px. Nic nie jest ucięte, a tekst nie zasłania palców.
-- Diagram, obraz dłoni, opis i dźwięk chwytu mówią to samo, bo wszystkie powstają z `dane/akordy.json`.
+- Każdy nowy ekran i obraz obejrzany przy 1280 i 960 px. Nic nie jest ucięte, a tekst nie zasłania diagramu.
+- Diagram, opis i dźwięk chwytu mówią to samo, bo wszystkie powstają z `dane/akordy.json`.
 - `CLAUDE.md` zaktualizowany, zmiany w commicie z krótkim polskim opisem.
 
 ## Sprzęt i ustalenia (odpowiedzi Wiktora, 28.12.2026)
@@ -171,6 +151,6 @@ Mikrofon dobrze rozpoznaje **jedną strunę naraz**. Nie udawaj, że aplikacja o
 3. Córka jest praworęczna. Wersji dla leworęcznych nie rób.
 4. Tablet: Xiaomi Redmi Pad SE, 11 cali, 1920x1200, Android, Chrome.
 5. Repozytorium może być publiczne.
-6. W domu nikt nie gra na gitarze, więc nikt nie wychwyci złego chwytu. Dlatego obowiązuje sprawdzenie ze zdjęciami opisane w Etapie 1.
+6. W domu nikt nie gra na gitarze, więc nikt nie wychwyci złego chwytu. Dlatego każdy chwyt pokazywany córce porównaj z co najmniej dwoma niezależnymi źródłami (struny, progi, numery palców) i podaj mi linki.
 
-Nadal zapytaj w Etapie 0 o wynik próby łokcia (`docs/wiedza-gitara.md`, "Postawa") i o długość dłoni córki od nadgarstka do czubka palca środkowego.
+7. Próba łokcia wypadła dobrze: łokieć zostaje swobodnie zgięty, więc rozmiar gitary pasuje. Rodzic sprawdził też na gitarze, że palce da się ułożyć w chwytach z Etapu 1.

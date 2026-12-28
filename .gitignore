@@ -12,5 +12,5 @@ dist/
 *.log
 .claude/settings.local.json
 
-# Podgląd obrazów na komputerze (npm run galeria)
+# Podgląd diagramów na komputerze (npm run galeria)
 galeria.html
