@@ -1,0 +1,24 @@
+{
+  "name": "guitar-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "uloz": "node generator/uloz.ts",
+    "obrazy": "node generator/obrazy.ts",
+    "galeria": "node generator/galeria.ts",
+    "check": "npm run typecheck && npm run test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "@webxr-input-profiles/assets": "^1.0.20",
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0",
+    "three-subdivide": "^1.1.5",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

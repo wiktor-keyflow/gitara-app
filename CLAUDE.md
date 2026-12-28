@@ -3,14 +3,20 @@
 PWA na tablet dla dziewięciolatki, która zaczyna od zera. Pełna specyfikacja: `PROMPT.md` (przed każdym etapem przeczytaj jego opis i opisy ekranów, których dotyczy). Fakty o gitarze: `docs/wiedza-gitara.md`. Chwyty: tylko `dane/akordy.json`.
 
 ## Stan prac
-- Etap 0 zrobiony: plan, narzędzia, lokalne repozytorium. Kodu aplikacji jeszcze nie ma. Następny: Etap 1 (dłonie).
+- Etap 0 zrobiony. Etap 1 (dłonie): obrazy gotowe, **czekają na akceptację rodzica**. Bez niej nie zaczynaj Etapu 2.
+- Generator: `generator/wymiary.ts` (gitara, długość dłoni), `dlon.ts` (model i stawy), `chwyt.ts` (dopasowanie palców), `prawa.ts` (kciuk w dół), `scena.js` i `obrazy.ts` (render), `galeria.ts`, `poprawki.json` (ręczne poprawki chwytów).
+- Polecenia: `npm run uloz -- C --dlon=140` (czy dłoń sięga), `npm run obrazy` (wszystko) lub `npm run obrazy -- C G` albo `-- prawa`, `npm run galeria`, potem otwórz `galeria.html`. Nowy chwyt dopisz do `WZORY` w `uloz.ts`.
+- Porównanie ze zdjęciami i jego luki: `docs/porownanie-chwytow.md`.
+- W widoku "Moimi oczami" uderzenie w dół idzie na ekranie do góry (podłoga jest u góry obrazu). Pamiętaj o tym przy strzałkach bicia.
 - Repozytorium jest tylko lokalne. Przed utworzeniem go na GitHubie podaj konto i nazwę i poczekaj na zgodę.
 - Po każdym etapie zaktualizuj tę sekcję.
 
-### Czeka na odpowiedź rodzica (bez tego nie zaczynaj Etapu 1)
+### Czeka na odpowiedź rodzica
 1. Wynik próby łokcia.
-2. Długość dłoni córki od nadgarstka do czubka palca środkowego, w mm.
-3. Widok "Moimi oczami": `PROMPT.md` każe dać główkę po lewej i strunę 6 u góry. To lustrzane odbicie, którego nie widać z żadnego miejsca. Przy główce po lewej struna 6 jest u dołu (bliżej grającej), a struna 1 u góry. Tak samo jest w tabulaturze, a obrót o 90 stopni w prawo daje poprawny diagram ze struną 6 po lewej. Propozycja: struna 6 u dołu. Widok "Od przodu" (główka po prawej, struna 6 u góry) jest opisany dobrze.
+2. Długość dłoni córki od nadgarstka do czubka palca środkowego, w mm. Do tego czasu generator używa założenia 150 mm; po pomiarze zmień parametr i przelicz obrazy.
+
+### Ustalone
+- Widok "Moimi oczami": główka po lewej, struna 6 u dołu, struna 1 u góry (zgoda rodzica, `PROMPT.md` poprawiony). Obrót o 90 stopni w prawo daje diagram ze struną 6 po lewej.
 
 ### Sprawdzone w Etapie 0
 - Wszystkie 21 chwytów: midi, nazwy dźwięków, palce i skład akordu zgadzają się w niezależnym obliczeniu. `G-maly` i `G7-maly` nie mają kwinty (D), a `C7` nie ma G. To normalne uproszczenia, nie błędy.
@@ -36,7 +42,7 @@ PWA na tablet dla dziewięciolatki, która zaczyna od zera. Pełna specyfikacja:
 
 ## Technologia
 - TypeScript + Vite, bez frameworka, testy w Vitest, jak najmniej bibliotek. PWA offline, GitHub Pages przez GitHub Actions.
-- `npm run check` (od Etapu 1): typy, testy, walidacja chwytów i piosenek, build.
+- `npm run check`: teraz typy i testy (w tym chwyty i dłonie). Od Etapu 2 dołóż build, od Etapu 3 walidację piosenek.
 - Ten sam adres github.io co piano-app, więc wspólna pamięć przeglądarki: klucz danych, nazwa pamięci podręcznej i id w manifeście mają przedrostek `gitara-`. Kasuj tylko własne stare wersje. Test pilnuje, że nigdzie nie został klucz `piano-`.
 - Bez kont, reklam, śledzenia, zewnętrznych czcionek i skryptów. Postęp tylko na tablecie.
 - Dźwięk: synteza Karplus-Strong. Czas licz z zegara AudioContext, nie z setInterval.

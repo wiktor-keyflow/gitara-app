@@ -48,7 +48,7 @@ Palce mają stały kolor i numer w całej aplikacji: 1 niebieski, 2 zielony, 3 p
 ### Karta chwytu
 Każdy chwyt ma ten sam układ:
 1. **Dłoń na gryfie**, duży obraz z przełącznikiem widoku:
-   - "Moimi oczami" (domyślny): tak jak widzi to grająca. Główka po lewej, struna 6 u góry ekranu, struna 1 u dołu.
+   - "Moimi oczami" (domyślny): tak jak widzi to grająca. Główka po lewej, struna 6 u dołu ekranu (najbliżej grającej), struna 1 u góry, tak jak w tabulaturze.
    - "Od przodu": tak jak widzi ktoś naprzeciwko. Główka po prawej, struna 6 u góry.
    - "Z boku": widać łuk palców i to, że czubek palca nie dotyka sąsiedniej struny.
    - "Z tyłu": kciuk za gryfem.
