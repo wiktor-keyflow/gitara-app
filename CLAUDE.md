@@ -4,7 +4,7 @@ PWA na tablet dla dziewięciolatki, która zaczyna od zera. Pełna specyfikacja:
 
 ## Stan prac
 - Etapy 0-2 zrobione. Następny: Etap 3 (pierwsze granie), model Opus. Czekaj na "dalej".
-- **Publikacja czeka na zgodę rodzica** (konto i nazwa repozytorium). Repozytorium jest tylko lokalne.
+- Opublikowane za zgodą rodzica: https://wiktor-keyflow.github.io/gitara-app/ (publiczne repozytorium `wiktor-keyflow/gitara-app`). Każdy push na `main` sam publikuje nową wersję, jeśli `npm run check` przejdzie.
 - **Obrazy dłoni odrzucone przez rodzica: w aplikacji są tylko diagramy.** Nie wracaj do modelu 3D i nie rysuj dłoni (stary generator: commit 9d563e6).
 - Kod: `src/main.ts` (przejścia), `ekran-*.ts`, `rozdzialy.ts` (treść stron), `slownik.ts` (zapis w tekście: {wyświetlane|hasło}), `obrazki.ts`, `diagram.ts`, `dzwiek.ts` (Karplus-Strong), `stroik.ts`, `mikrofon.ts`, `dane.ts` (klucz `gitara-dane`), `porady.ts`.
 - Rozdział z pustą listą stron pokazuje się jako "wkrótce". Ekran Piosenki jest wyłączony. Silnik odtwarzania (`piano-app/src/silnik.ts`), walidator i zatwierdzanie piosenek dojdą w Etapie 3, razem ze stroną o czytaniu diagramu.
