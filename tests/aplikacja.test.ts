@@ -6,6 +6,7 @@ import { DOMYSLNE, eksport, importuj, KLUCZ, otwarty, wczytaj, zapisz } from "..
 import { obrazek } from "../src/obrazki.ts";
 import { porady } from "../src/porady.ts";
 import { ROZDZIALY } from "../src/rozdzialy.ts";
+import { PIOSENKI } from "../src/spis-piosenek.ts";
 import { podziel, SLOWNIK } from "../src/slownik.ts";
 
 const pliki = (f: string): string[] => (statSync(f).isDirectory() ? readdirSync(f).flatMap((n) => pliki(join(f, n))) : [f]);
@@ -20,9 +21,9 @@ it("osobna pamięć niż piano-app (ten sam adres github.io)", () => {
 });
 
 describe("podręcznik", () => {
-  it("18 rozdziałów po kolei, pierwsze trzy napisane", () => {
+  it("18 rozdziałów po kolei, pierwsze osiem napisane", () => {
     expect(ROZDZIALY.map((r) => r.nr)).toEqual(Array.from({ length: 18 }, (_, i) => i + 1));
-    for (const r of ROZDZIALY.slice(0, 3)) {
+    for (const r of ROZDZIALY.slice(0, 8)) {
       expect(r.strony.length).toBeGreaterThanOrEqual(5);
       expect(r.strony.length).toBeLessThanOrEqual(9);
     }
@@ -38,6 +39,12 @@ describe("podręcznik", () => {
 
   it("słownik ma obrazki, a chwyty z rozdziałów istnieją", () => {
     for (const h of Object.values(SLOWNIK)) expect(obrazek(h.obraz)).toContain("<svg");
+    const akcje = ROZDZIALY.flatMap((r) => r.strony.flatMap((s) => (s.akcja ? [s.akcja] : [])));
+    for (const a of akcje) {
+      if (a.typ === "piosenka") expect(PIOSENKI.map((p) => p.id)).toContain(a.id);
+      if (a.typ === "bicie") expect(AKORDY.map((x) => x.id)).toContain(a.chwyt);
+      if (a.typ === "chwyt") expect(AKORDY.map((x) => x.id)).toContain(a.id);
+    }
     for (const id of ROZDZIALY.flatMap((r) => r.chwyty ?? [])) expect(AKORDY.map((a) => a.id)).toContain(id);
   });
 });

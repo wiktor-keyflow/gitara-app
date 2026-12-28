@@ -1,19 +1,25 @@
-// Strefa rodzica: odblokowanie rozdziałów, zapis postępu, test mikrofonu i ekranu.
-// Zatwierdzanie piosenek dojdzie razem z piosenkami.
+// Strefa rodzica: zatwierdzanie piosenek, odblokowanie rozdziałów, zapis postępu, test mikrofonu i ekranu.
 import { eksport, importuj, otwarty, zapisz, type Dane } from "./dane.ts";
 import type { Dzwiek } from "./dzwiek.ts";
 import { czyEkranMoznaPilnowac } from "./ekran.ts";
-import { klik, naglowek, przycisk } from "./html.ts";
+import { opisPiosenki } from "./ekran-piosenek.ts";
+import { esc, klik, naglowek, przycisk } from "./html.ts";
 import { sluchaj } from "./mikrofon.ts";
+import { skrot } from "./piosenka.ts";
 import { ROZDZIALY } from "./rozdzialy.ts";
+import { PIOSENKI, widoczna } from "./spis-piosenek.ts";
 
-export function pokazStrefeRodzica(cel: HTMLElement, o: { dane: Dane; dzwiek: Dzwiek; wroc: () => void }) {
+export function pokazStrefeRodzica(cel: HTMLElement, o: { dane: Dane; dzwiek: Dzwiek; odsluchaj: (id: string) => void; wroc: () => void }) {
   const { dane } = o;
   let komunikat = "";
 
   function rysuj() {
     const przewiniecie = cel.querySelector(".tresc")?.scrollTop ?? 0;
     cel.innerHTML = `<main class="rodzic">${naglowek("Strefa rodzica")}<div class="tresc">
+      <section><h2>Piosenki</h2><p>Odsłuchaj piosenkę i sprawdź, czy brzmi i jest napisana tak, jak ją znasz. Dziecko widzi tylko zatwierdzone.</p>
+        ${PIOSENKI.map((p) => `<div class="wiersz" data-id="${p.id}"><span><b>${esc(p.tytul)}</b> (${opisPiosenki(p)})<small>${esc(p.prawa.opis)}</small></span>
+          ${przycisk("p-odsluchaj", `Odsłuchaj: ${p.tytul}`, "Odsłuchaj")}${p.status === "zatwierdzona" ? "<em>zatwierdzona</em>" : widoczna(dane, p) ? przycisk("p-zatwierdz tak", `Cofnij zatwierdzenie: ${p.tytul}`, "✓ Zatwierdzona") : przycisk("p-zatwierdz", `Zatwierdź: ${p.tytul}`, "Zatwierdź")}</div>`).join("")}
+      </section>
       <section><h2>Rozdziały</h2><p>Rozdziały otwierają się po kolei. Możesz otworzyć dowolny wcześniej.</p>
         ${ROZDZIALY.filter((r) => r.strony.length).map((r) => `<div class="wiersz"><span>${r.nr}. ${r.tytul}</span>${
           dane.odblokowane.includes(r.nr) ? przycisk("p-blok", `Cofnij otwarcie rozdziału ${r.nr}`, "Cofnij otwarcie")
@@ -38,6 +44,16 @@ export function pokazStrefeRodzica(cel: HTMLElement, o: { dane: Dane; dzwiek: Dz
         rysuj();
       }),
     );
+    cel.querySelectorAll<HTMLElement>("[data-id]").forEach((w) => {
+      const p = PIOSENKI.find((x) => x.id === w.dataset.id)!;
+      klik(w, ".p-odsluchaj", () => o.odsluchaj(p.id));
+      klik(w, ".p-zatwierdz", () => {
+        if (widoczna(dane, p)) delete dane.zatwierdzone[p.id];
+        else dane.zatwierdzone[p.id] = skrot(p);
+        zapisz(dane);
+        rysuj();
+      });
+    });
     const pokaz = (k: string, t: string) => {
       const e = cel.querySelector(k);
       if (e) e.textContent = t;

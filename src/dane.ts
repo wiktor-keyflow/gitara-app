@@ -7,11 +7,13 @@ export interface Dane {
   ukonczone: number[];
   /** Rozdziały otwarte przez rodzica poza kolejnością. */
   odblokowane: number[];
+  /** Piosenki zatwierdzone przez rodzica na tym tablecie: id i skrót treści, którą odsłuchał. */
+  zatwierdzone: Record<string, string>;
   /** Miejsce, w którym dziecko skończyło czytać. */
   ostatnio: { rozdzial: number; strona: number };
 }
 
-export const DOMYSLNE: Dane = { ukonczone: [], odblokowane: [], ostatnio: { rozdzial: 1, strona: 0 } };
+export const DOMYSLNE: Dane = { ukonczone: [], odblokowane: [], zatwierdzone: {}, ostatnio: { rozdzial: 1, strona: 0 } };
 
 export function wczytaj(magazyn: Pick<Storage, "getItem"> = localStorage): Dane {
   try {
@@ -28,6 +30,8 @@ export function z(d: unknown): Dane {
   const numery = (x: unknown) => (Array.isArray(x) ? x.filter((n): n is number => Number.isInteger(n)) : []);
   w.ukonczone = numery(o.ukonczone);
   w.odblokowane = numery(o.odblokowane);
+  if (typeof o.zatwierdzone === "object" && o.zatwierdzone !== null)
+    w.zatwierdzone = Object.fromEntries(Object.entries(o.zatwierdzone).filter((x) => typeof x[1] === "string"));
   if (Number.isInteger(o.ostatnio?.rozdzial) && Number.isInteger(o.ostatnio?.strona)) w.ostatnio = { ...o.ostatnio! };
   return w;
 }

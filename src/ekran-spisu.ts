@@ -7,6 +7,7 @@ interface Spis {
   czytajDalej: () => void;
   rozdzial: (nr: number) => void;
   chwyty: () => void;
+  piosenki: () => void;
   stroik: () => void;
   rodzic: () => void;
 }
@@ -24,12 +25,13 @@ export function pokazSpis(cel: HTMLElement, o: Spis) {
     <div class="menu">
       ${przycisk("p-dalej glowny", "Czytaj dalej", "Czytaj dalej ▶")}
       ${przycisk("p-chwyty", "Chwyty", "Chwyty")}
-      <button type="button" disabled>Piosenki <small>wkrótce</small></button>
+      ${przycisk("p-piosenki", "Piosenki", "Piosenki")}
       ${przycisk("p-stroik", "Stroik", "Stroik")}
     </div>
     <div class="rozdzialy">${karty}</div></main>`;
   klik(cel, ".p-dalej", o.czytajDalej);
   klik(cel, ".p-chwyty", o.chwyty);
+  klik(cel, ".p-piosenki", o.piosenki);
   klik(cel, ".p-stroik", o.stroik);
   cel.querySelectorAll<HTMLElement>(".rozdzial").forEach((b) => b.addEventListener("click", () => o.rozdzial(Number(b.dataset.nr))));
 

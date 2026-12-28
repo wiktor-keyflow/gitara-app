@@ -10,7 +10,8 @@
     "build": "vite build",
     "galeria": "node scripts/galeria.ts",
     "ikony": "node scripts/ikony.ts",
-    "check": "npm run typecheck && npm run test && npm run build"
+    "check": "npm run typecheck && npm run piosenki && npm run test && npm run build",
+    "piosenki": "node scripts/piosenki.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

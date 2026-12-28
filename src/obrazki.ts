@@ -1,5 +1,11 @@
 // Płaskie ilustracje SVG. Gitara widziana od przodu: główka po prawej, struna 6 u góry.
-import { KOLORY_PALCOW, NAZWY_PALCOW } from "./diagram.ts";
+import { AKORDY } from "./akordy.ts";
+import { uderzenia } from "./bicia.ts";
+import { diagram, KOLORY_PALCOW, NAZWY_PALCOW } from "./diagram.ts";
+import { rysunekBicia } from "./ekran-bicia.ts";
+import { pasAkordow, pasTabulatury, SZEROKOSC, WYSOKOSC } from "./pas.ts";
+import { wiersze } from "./piosenka.ts";
+import { PIOSENKI } from "./spis-piosenek.ts";
 
 const DREWNO = "#d99a54", CIEMNE = "#5b3a26", JASNE = "#f0c88a", STRUNA = "#77716a", AKCENT = "#d6336c";
 
@@ -163,8 +169,146 @@ export function tarcza(centy: number | null, dobrze = false): string {
   return svg(s, "Wskazówka stroika", "0 0 800 440");
 }
 
+/** Struny widziane od przodu (6 u góry); strzałka przechodzi przez struny od `od` do `doStruny`. */
+function szarpniecie(od: number, doStruny: number): string {
+  const y = (st: number) => 110 + (6 - st) * 46;
+  let s = `<circle cx="400" cy="225" r="205" fill="#2b1a10" stroke="${JASNE}" stroke-width="16"/>`;
+  for (let st = 6; st >= 1; st--) {
+    const gra = st <= od && st >= doStruny;
+    s += linia(70, y(st), 780, y(st), gra ? AKCENT : "#cfc8bb", 2.5 + st * 1.1) + kolo(36, y(st), 20, gra ? AKCENT : "#222") + napis(36, y(st) + 9, String(st), 26, "#fff");
+  }
+  s += `<g>${strzalka(400, y(od) - 62, 400, y(doStruny) + 50)}</g>`;
+  return svg(s + napis(700, 45, "↑ sufit", 26, "#666") + napis(700, 440, "↓ podłoga", 26, "#666"), od === doStruny ? `Kciuk trąca strunę ${od} w dół` : `Uderzenie w dół przez struny ${od} do ${doStruny}`);
+}
+
+function puls(): string {
+  const s = ["raz", "dwa", "trzy", "cztery"].map((l, i) => kolo(115 + i * 190, 190, 62, i ? "#1766b8" : AKCENT) + napis(115 + i * 190, 212, String(i + 1), 62, "#fff") + napis(115 + i * 190, 320, l, 38)).join("");
+  return svg(linia(40, 190, 760, 190, "#ddd3c0", 10) + s, "Cztery równe uderzenia: raz, dwa, trzy, cztery");
+}
+
+/** Dwa progi w pionie, główka u góry. Palec tuż przed kreską jest dobrze. */
+function nacisk(zle: "na kresce" | "za daleko"): string {
+  const pole = (x: number, dobrze: boolean, y: number, opis: string) => {
+    let s = `<rect x="${x - 90}" y="70" width="180" height="300" fill="#f3e6d0"/><rect x="${x - 96}" y="58" width="192" height="14" fill="#222"/>`;
+    for (const k of [-60, 0, 60]) s += linia(x + k, 72, x + k, 370, "#444", 4);
+    s += `<rect x="${x - 90}" y="262" width="180" height="14" fill="#8d8d8d"/>` + kolo(x, y, 30, KOLORY_PALCOW[0]) + napis(x, y + 13, "1", 38, "#fff");
+    s += kolo(x + 150, 110, 32, dobrze ? "#2a9d4a" : "#c92a2a") + napis(x + 150, 124, dobrze ? "✓" : "✕", 40, "#fff");
+    return s + napis(x, 418, opis, 30);
+  };
+  return svg(napis(400, 40, "główka ↑", 26, "#666") + pole(200, true, 226, "tuż przed kreską") + pole(570, false, zle === "na kresce" ? 269 : 110, zle), `Dobrze: palec tuż przed kreską. Źle: palec ${zle}`);
+}
+
+/** Struny w przekroju: czubek dotyka jednej, płaski palec kilku. */
+function czubek(): string {
+  const pole = (x: number, dobrze: boolean) => {
+    const c = KOLORY_PALCOW[0];
+    let s = dobrze ? `<path d="M${x - 34} 90V235A34 34 0 0 0 ${x + 34} 235V90Z" fill="${c}"/>` : `<rect x="${x - 130}" y="201" width="260" height="68" rx="34" fill="${c}"/>`;
+    s += napis(x, dobrze ? 180 : 249, "1", 44, "#fff") + `<rect x="${x - 160}" y="292" width="320" height="50" rx="8" fill="${CIEMNE}"/>`;
+    for (const k of [-90, 0, 90]) s += kolo(x + k, 281, 11, (dobrze ? k === 0 : true) ? AKCENT : STRUNA);
+    s += kolo(x + 125, 90, 34, dobrze ? "#2a9d4a" : "#c92a2a") + napis(x + 125, 104, dobrze ? "✓" : "✕", 40, "#fff");
+    return s + napis(x, 400, dobrze ? "czubek: jedna struna" : "płasko: trzy struny", 30);
+  };
+  return svg(pole(200, true) + pole(600, false), "Czubek palca dotyka jednej struny, płaski palec dotyka trzech");
+}
+
+const DZWIEKI: Record<string, [midi: number, struna: number, prog: number, palec: number | null]> = {
+  h: [59, 2, 0, null], c: [60, 2, 1, 1], d: [62, 2, 3, 3], e: [64, 1, 0, null], f: [65, 1, 1, 1], g: [67, 1, 3, 3],
+};
+/** Kilka dźwięków w tabulaturze, z nazwami pod spodem. */
+function dzwieki(nazwy: string[], opisy = false): string {
+  const krok = 520 / nazwy.length;
+  const y = (st: number) => 80 + (st - 1) * 42;
+  let s = "";
+  for (let st = 1; st <= 6; st++) s += linia(100, y(st), 760, y(st), "#a89f8f", 1.5 + st * 0.5) + napis(60, y(st) + 10, String(st), 28, "#777");
+  nazwy.forEach((n, i) => {
+    const [, struna, prog, palec] = DZWIEKI[n]!;
+    const x = 160 + krok * (i + 0.5);
+    s += kolo(x, y(struna), 28, palec ? KOLORY_PALCOW[palec - 1]! : "#fff", palec ? "none" : "#222", palec ? 0 : 4) + napis(x, y(struna) + 13, String(prog), 38, palec ? "#fff" : "#222");
+    s += napis(x, 358, n, 48) + napis(x, 400, palec ? `palec ${palec}` : "pusta", 26, "#666");
+  });
+  if (opisy) s += napis(60, 40, "struna", 26, "#666") + napis(500, 40, "liczba = próg", 28, "#666");
+  return svg(s, `Tabulatura: ${nazwy.map((n) => `${n} to struna ${DZWIEKI[n]![1]}, próg ${DZWIEKI[n]![2]}`).join("; ")}`, "20 0 760 420");
+}
+
+/** Gryf od przodu obrócony do pionu staje się diagramem. */
+function obrot(): string {
+  let s = `<rect x="40" y="160" width="270" height="130" fill="#f3e6d0"/><rect x="306" y="156" width="10" height="138" fill="#222"/><path d="M316 160L400 146V304L316 290Z" fill="${DREWNO}" stroke="${CIEMNE}" stroke-width="4"/>`;
+  for (const x of [226, 146, 66]) s += linia(x, 160, x, 290, "#8d8d8d", 4);
+  // Struna 6 u góry; po obrocie w lewo trafia na lewą stronę.
+  for (let i = 0; i < 6; i++) s += linia(40, 170 + i * 22, 306, 170 + i * 22, "#444", 4 - i * 0.5);
+  s += kolo(246, 170 + 4 * 22, 13, KOLORY_PALCOW[0]) + napis(246, 170 + 4 * 22 + 7, "1", 18, "#fff") + napis(358, 233, "główka", 20, "#fff");
+  s += `<path d="M420 330C480 330 500 290 500 240" fill="none" stroke="${AKCENT}" stroke-width="8" stroke-linecap="round"/><polygon points="500,212 482,246 518,246" fill="${AKCENT}"/>`;
+  s += `<path d="M592 92L578 22H732L718 92Z" fill="${DREWNO}" stroke="${CIEMNE}" stroke-width="4"/>` + napis(655, 64, "główka", 24, "#fff");
+  s += `<rect x="590" y="100" width="130" height="270" fill="#f3e6d0"/><rect x="586" y="92" width="138" height="10" fill="#222"/>`;
+  for (const y of [180, 260, 340]) s += linia(590, y, 720, y, "#8d8d8d", 4);
+  for (let i = 0; i < 6; i++) s += linia(600 + i * 22, 102, 600 + i * 22, 370, "#444", 4 - i * 0.5) + napis(600 + i * 22, 396, String(6 - i), 18, "#666");
+  s += kolo(600 + 4 * 22, 160, 13, KOLORY_PALCOW[0]) + napis(600 + 4 * 22, 167, "1", 18, "#fff");
+  return svg(s + napis(200, 100, "gitara od przodu", 28) + napis(655, 432, "tak wygląda diagram", 28), "Gryf obrócony tak, że główka jest u góry, wygląda jak diagram");
+}
+
+const chwyt = (id: string) => AKORDY.find((a) => a.id === id)!;
+const wstaw = (d: string, x: number, y: number, w: number, h: number) => d.replace('<svg class="diagram"', `<svg x="${x}" y="${y}" width="${w}" height="${h}"`);
+
+function diagramOpis(): string {
+  // Diagram małego C zajmuje 296 x 390, czyli skala 390/408.
+  const k = 390 / 408;
+  const [dx, dy] = [250, 40];
+  const p = (x: number, y: number) => [dx + x * k, dy + y * k] as const;
+  const [krzX, krzY] = p(62, 34);
+  const [kolX, kolY] = p(62 + 5 * 44, 34);
+  const [krX, krY] = p(62 + 4 * 44, 117);
+  let s = wstaw(diagram(chwyt("C-maly")), dx, dy, 310 * k, 390);
+  s += napis(105, 90, "nie graj", 32) + strzalka(175, 80, krzX - 16, krzY);
+  s += napis(690, 90, "pusta struna", 32) + strzalka(585, 80, kolX + 16, kolY);
+  s += napis(690, 240, "tu naciśnij", 32) + napis(690, 278, "palcem 1", 32, KOLORY_PALCOW[0]) + strzalka(600, 230, krX + 24, krY + 4);
+  return svg(s, "Opis diagramu: krzyżyk, kółko i kropka z numerem palca");
+}
+
+const zmiana = (a: string, b: string) =>
+  svg(`${wstaw(diagram(chwyt(a)), 60, 50, 290, 390)}${wstaw(diagram(chwyt(b)), 450, 50, 290, 390)}${napis(215, 38, chwyt(a).nazwa, 42, "#c2255c")}${napis(605, 38, chwyt(b).nazwa, 42, "#c2255c")}${strzalka(355, 245, 445, 245)}`, `Zmiana chwytu z ${chwyt(a).nazwa} na ${chwyt(b).nazwa}`);
+
+function takty(): string {
+  let s = "";
+  for (let t = 0; t < 2; t++) {
+    s += `<rect x="${30 + t * 380}" y="110" width="360" height="220" rx="20" fill="#f3e6d0"/>` + napis(210 + t * 380, 390, `takt ${t + 1}`, 34, "#666");
+    for (let i = 0; i < 3; i++) s += kolo(90 + t * 380 + i * 120, 220, i ? 40 : 52, i ? "#1766b8" : AKCENT) + napis(90 + t * 380 + i * 120, 236, String(i + 1), 46, "#fff");
+  }
+  return svg(s + napis(90, 80, "raz", 34, AKCENT) + napis(470, 80, "raz", 34, AKCENT), "Dwa takty, w każdym trzy liczby");
+}
+
+/** Początek piosenki tak, jak wygląda na ekranie Piosenka. */
+function fragment(id: string): string {
+  const p = PIOSENKI.find((x) => x.id === id)!;
+  const h = WYSOKOSC[p.rodzaj] + 16;
+  const ile = p.rodzaj === "akordy" ? 4 : 2;
+  const s = wiersze(p).slice(0, ile).map((w, i) => `<g transform="translate(0 ${i * h})">${p.rodzaj === "akordy" ? pasAkordow(p, w, uderzenia(p, 1)) : pasTabulatury(p, w)}</g>`).join("");
+  return svg(s, `Początek piosenki ${p.tytul}`, `0 0 ${SZEROKOSC} ${ile * h}`);
+}
+
 export function obrazek(nazwa: string): string {
+  const [, rodzaj, reszta] = /^(chwyt|zmiana|bicie|dzwieki|spiewnik|melodia)-(.+)$/.exec(nazwa) ?? [];
+  if (rodzaj === "chwyt") return diagram(chwyt(reszta!));
+  if (rodzaj === "zmiana") {
+    const [, a, b] = /^(.+-maly|[^-]+)-(.+-maly|[^-]+)$/.exec(reszta!)!;
+    return zmiana(a!, b!);
+  }
+  if (rodzaj === "bicie") return rysunekBicia(Number(reszta));
+  if (rodzaj === "dzwieki") return dzwieki(reszta!.split("-"));
+  if (rodzaj === "spiewnik") return fragment(reszta!);
+  if (rodzaj === "melodia") return fragment(`wlazl-${reszta}-melodia`);
   switch (nazwa) {
+    case "szarpniecie-6": return szarpniecie(6, 6);
+    case "szarpniecie-3": return szarpniecie(3, 3);
+    case "uderzenie-male": return szarpniecie(3, 1);
+    case "puls": return puls();
+    case "nacisk": return nacisk("na kresce");
+    case "nacisk-brzeczy": return nacisk("za daleko");
+    case "czubek": return czubek();
+    case "struna-2": return dzwieki(["h", "c", "d"]);
+    case "tabulatura": return dzwieki(["e", "c", "d"], true);
+    case "obrot": return obrot();
+    case "diagram-opis": return diagramOpis();
+    case "takty": return takty();
     case "gitara": return gitara();
     case "gitara-gryf": return gitara("gryf");
     case "gitara-pudlo": return gitara("pudlo");

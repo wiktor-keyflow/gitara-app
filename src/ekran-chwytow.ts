@@ -18,10 +18,10 @@ type Zakladka = "chwyt" | "palce" | "sluchaj" | "sprawdz";
 const ZAKLADKI: [Zakladka, string][] = [["chwyt", "Chwyt"], ["palce", "Palec po palcu"], ["sluchaj", "Posłuchaj"], ["sprawdz", "Czy dobrze?"]];
 
 /** Zwraca funkcję sprzątającą: przerywa odtwarzanie. */
-export function pokazKarte(cel: HTMLElement, o: { akord: Akord; dzwiek: Dzwiek; wroc: () => void }): () => void {
+export function pokazKarte(cel: HTMLElement, o: { akord: Akord; dzwiek: Dzwiek; sluchaj?: boolean; wroc: () => void }): () => void {
   const a = o.akord;
   const k = kroki(a);
-  let zakladka: Zakladka = "chwyt";
+  let zakladka: Zakladka = o.sluchaj ? "sluchaj" : "chwyt";
   let krok = 1;
   let liczniki: number[] = [];
   const stop = () => {
