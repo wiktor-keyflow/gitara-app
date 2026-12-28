@@ -1,0 +1,13 @@
+# Prywatne / cudze - nigdy do publicznego repozytorium
+*.pdf
+docs/zdjecia/
+piosenki-prywatne/
+szkice/
+INSTRUKCJA.md
+.env*
+
+# Narzędzia
+node_modules/
+dist/
+*.log
+.claude/settings.local.json

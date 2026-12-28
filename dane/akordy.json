@@ -1,0 +1,26 @@
+{
+  "opis": "Kolejność w tablicach: struna 6 (najgrubsza) do 1 (najcieńsza). null = nie graj tej struny, 0 = pusta struna. Palce: 1 wskazujący, 2 środkowy, 3 serdeczny, 4 mały. Nazwy polskie: H = angielskie B, B = angielskie Bb, mała litera = moll.",
+  "akordy": [
+    {"id": "e-maly", "nazwa": "e", "pelnaNazwa": "e-moll", "rodzaj": "maly", "progi": [null, null, null, 0, 0, 0], "palce": [null, null, null, 0, 0, 0], "dzwieki": [null, null, null, "G", "H", "E"], "midi": [null, null, null, 55, 59, 64]},
+    {"id": "G-maly", "nazwa": "G", "pelnaNazwa": "G-dur", "rodzaj": "maly", "progi": [null, null, null, 0, 0, 3], "palce": [null, null, null, 0, 0, 3], "dzwieki": [null, null, null, "G", "H", "G"], "midi": [null, null, null, 55, 59, 67]},
+    {"id": "C-maly", "nazwa": "C", "pelnaNazwa": "C-dur", "rodzaj": "maly", "progi": [null, null, null, 0, 1, 0], "palce": [null, null, null, 0, 1, 0], "dzwieki": [null, null, null, "G", "C", "E"], "midi": [null, null, null, 55, 60, 64]},
+    {"id": "G7-maly", "nazwa": "G7", "pelnaNazwa": "G-dur septymowy", "rodzaj": "maly", "progi": [null, null, null, 0, 0, 1], "palce": [null, null, null, 0, 0, 1], "dzwieki": [null, null, null, "G", "H", "F"], "midi": [null, null, null, 55, 59, 65]},
+    {"id": "a-maly", "nazwa": "a", "pelnaNazwa": "a-moll", "rodzaj": "maly", "progi": [null, null, null, 2, 1, 0], "palce": [null, null, null, 2, 1, 0], "dzwieki": [null, null, null, "A", "C", "E"], "midi": [null, null, null, 57, 60, 64]},
+    {"id": "e", "nazwa": "e", "pelnaNazwa": "e-moll", "rodzaj": "pelny", "progi": [0, 2, 2, 0, 0, 0], "palce": [0, 2, 3, 0, 0, 0], "dzwieki": ["E", "H", "E", "G", "H", "E"], "midi": [40, 47, 52, 55, 59, 64]},
+    {"id": "E", "nazwa": "E", "pelnaNazwa": "E-dur", "rodzaj": "pelny", "progi": [0, 2, 2, 1, 0, 0], "palce": [0, 2, 3, 1, 0, 0], "dzwieki": ["E", "H", "E", "Gis", "H", "E"], "midi": [40, 47, 52, 56, 59, 64]},
+    {"id": "a", "nazwa": "a", "pelnaNazwa": "a-moll", "rodzaj": "pelny", "progi": [null, 0, 2, 2, 1, 0], "palce": [null, 0, 2, 3, 1, 0], "dzwieki": [null, "A", "E", "A", "C", "E"], "midi": [null, 45, 52, 57, 60, 64]},
+    {"id": "C", "nazwa": "C", "pelnaNazwa": "C-dur", "rodzaj": "pelny", "progi": [null, 3, 2, 0, 1, 0], "palce": [null, 3, 2, 0, 1, 0], "dzwieki": [null, "C", "E", "G", "C", "E"], "midi": [null, 48, 52, 55, 60, 64]},
+    {"id": "G", "nazwa": "G", "pelnaNazwa": "G-dur", "rodzaj": "pelny", "progi": [3, 2, 0, 0, 0, 3], "palce": [3, 2, 0, 0, 0, 4], "dzwieki": ["G", "H", "D", "G", "H", "G"], "midi": [43, 47, 50, 55, 59, 67]},
+    {"id": "D", "nazwa": "D", "pelnaNazwa": "D-dur", "rodzaj": "pelny", "progi": [null, null, 0, 2, 3, 2], "palce": [null, null, 0, 1, 3, 2], "dzwieki": [null, null, "D", "A", "D", "Fis"], "midi": [null, null, 50, 57, 62, 66]},
+    {"id": "d", "nazwa": "d", "pelnaNazwa": "d-moll", "rodzaj": "pelny", "progi": [null, null, 0, 2, 3, 1], "palce": [null, null, 0, 2, 3, 1], "dzwieki": [null, null, "D", "A", "D", "F"], "midi": [null, null, 50, 57, 62, 65]},
+    {"id": "A", "nazwa": "A", "pelnaNazwa": "A-dur", "rodzaj": "pelny", "progi": [null, 0, 2, 2, 2, 0], "palce": [null, 0, 1, 2, 3, 0], "dzwieki": [null, "A", "E", "A", "Cis", "E"], "midi": [null, 45, 52, 57, 61, 64]},
+    {"id": "Fmaj7", "nazwa": "Fmaj7", "pelnaNazwa": "F-dur z septymą wielką (łatwy zamiennik F)", "rodzaj": "pelny", "progi": [null, null, 3, 2, 1, 0], "palce": [null, null, 3, 2, 1, 0], "dzwieki": [null, null, "F", "A", "C", "E"], "midi": [null, null, 53, 57, 60, 64]},
+    {"id": "F-latwe", "nazwa": "F", "pelnaNazwa": "F-dur bez pełnego barré", "rodzaj": "pelny", "progi": [null, null, 3, 2, 1, 1], "palce": [null, null, 3, 2, 1, 1], "dzwieki": [null, null, "F", "A", "C", "F"], "midi": [null, null, 53, 57, 60, 65]},
+    {"id": "E7", "nazwa": "E7", "pelnaNazwa": "E-dur septymowy", "rodzaj": "pelny", "progi": [0, 2, 0, 1, 0, 0], "palce": [0, 2, 0, 1, 0, 0], "dzwieki": ["E", "H", "D", "Gis", "H", "E"], "midi": [40, 47, 50, 56, 59, 64]},
+    {"id": "A7", "nazwa": "A7", "pelnaNazwa": "A-dur septymowy", "rodzaj": "pelny", "progi": [null, 0, 2, 0, 2, 0], "palce": [null, 0, 2, 0, 3, 0], "dzwieki": [null, "A", "E", "G", "Cis", "E"], "midi": [null, 45, 52, 55, 61, 64]},
+    {"id": "D7", "nazwa": "D7", "pelnaNazwa": "D-dur septymowy", "rodzaj": "pelny", "progi": [null, null, 0, 2, 1, 2], "palce": [null, null, 0, 2, 1, 3], "dzwieki": [null, null, "D", "A", "C", "Fis"], "midi": [null, null, 50, 57, 60, 66]},
+    {"id": "G7", "nazwa": "G7", "pelnaNazwa": "G-dur septymowy", "rodzaj": "pelny", "progi": [3, 2, 0, 0, 0, 1], "palce": [3, 2, 0, 0, 0, 1], "dzwieki": ["G", "H", "D", "G", "H", "F"], "midi": [43, 47, 50, 55, 59, 65]},
+    {"id": "C7", "nazwa": "C7", "pelnaNazwa": "C-dur septymowy", "rodzaj": "pelny", "progi": [null, 3, 2, 3, 1, 0], "palce": [null, 3, 2, 4, 1, 0], "dzwieki": [null, "C", "E", "B", "C", "E"], "midi": [null, 48, 52, 58, 60, 64]},
+    {"id": "H7", "nazwa": "H7", "pelnaNazwa": "H-dur septymowy", "rodzaj": "pelny", "progi": [null, 2, 1, 2, 0, 2], "palce": [null, 2, 1, 3, 0, 4], "dzwieki": [null, "H", "Dis", "A", "H", "Fis"], "midi": [null, 47, 51, 57, 59, 66]}
+  ]
+}
